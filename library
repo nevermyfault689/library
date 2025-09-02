@@ -1,0 +1,119 @@
+import os
+
+# Book class to represent a book in the library
+class Book:
+    def __init__(self, title, author, copies):
+        self.title = title
+        self.author = author
+        self.copies = copies
+
+    def __str__(self):
+        return f"'{self.title}' by {self.author} ({self.copies} copies available)"
+
+# Library class to manage the collection of books
+class Library:
+    def __init__(self):
+        self.books = []
+
+    def add_book(self, title, author, copies):
+        # Check if the book already exists
+        for book in self.books:
+            if book.title.lower() == title.lower():
+                book.copies += copies
+                print(f"Updated '{title}' with {copies} additional copies.")
+                return
+        # Add a new book
+        self.books.append(Book(title, author, copies))
+        print(f"Added new book: '{title}' by {author} ({copies} copies).")
+
+    def display_books(self):
+        if not self.books:
+            print("No books available in the library.")
+            return
+        print("\nAvailable Books:")
+        for book in self.books:
+            print(f" - {book}")
+
+    def borrow_book(self, title):
+        for book in self.books:
+            if book.title.lower() == title.lower():
+                if book.copies > 0:
+                    book.copies -= 1
+                    print(f"You have borrowed '{title}'. Please return it on time.")
+                    return
+                else:
+                    print(f"Sorry, all copies of '{title}' are currently borrowed.")
+                    return
+        print(f"Sorry, '{title}' is not available in the library.")
+
+    def return_book(self, title):
+        for book in self.books:
+            if book.title.lower() == title.lower():
+                book.copies += 1
+                print(f"Thank you for returning '{title}'.")
+                return
+        print(f"'{title}' does not belong to this library.")
+
+    def save_to_file(self, filename):
+        try:
+            with open(filename, 'w') as file:
+                for book in self.books:
+                    file.write(f"{book.title},{book.author},{book.copies}\n")
+            print(f"Library data saved to '{filename}'.")
+        except Exception as e:
+            print(f"Error saving to file: {e}")
+
+    def load_from_file(self, filename):
+        if not os.path.exists(filename):
+            print(f"File '{filename}' does not exist. Starting with an empty library.")
+            return
+        try:
+            with open(filename, 'r') as file:
+                for line in file:
+                    title, author, copies = line.strip().split(',')
+                    self.add_book(title, author, int(copies))
+            print(f"Library data loaded from '{filename}'.")
+        except Exception as e:
+            print(f"Error loading from file: {e}")
+
+# Main function to interact with the library
+def main():
+    library = Library()
+    library.load_from_file("library_data.txt")
+
+    while True:
+        print("\nLibrary Management System")
+        print("1. Add Book")
+        print("2. Display Books")
+        print("3. Borrow Book")
+        print("4. Return Book")
+        print("5. Save and Exit")
+        choice = input("Enter your choice (1-5): ")
+
+        if choice == '1':
+            title = input("Enter book title: ")
+            author = input("Enter book author: ")
+            try:
+                copies = int(input("Enter number of copies: "))
+                if copies < 1:
+                    raise ValueError("Number of copies must be at least 1.")
+                library.add_book(title, author, copies)
+            except ValueError as e:
+                print(f"Invalid input: {e}")
+        elif choice == '2':
+            library.display_books()
+        elif choice == '3':
+            title = input("Enter the title of the book to borrow: ")
+            library.borrow_book(title)
+        elif choice == '4':
+            title = input("Enter the title of the book to return: ")
+            library.return_book(title)
+        elif choice == '5':
+            library.save_to_file("library_data.txt")
+            print("Exiting the system. Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please try again.")
+
+if __name__ == "__main__":
+    main()
